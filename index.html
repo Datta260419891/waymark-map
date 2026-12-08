@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Waymark — your places, your map</title>
+<meta name="description" content="Save your favourite places with lists, ratings and private notes. Fog-of-war exploration, visit history and a globe view. Free, no sign-up, everything stays on your device.">
+<meta name="theme-color" content="#0a66ff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+<button class="tb-btn" onclick="if(history.length>1)history.back()"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Back</button>
+<span class="tb-title">Waymark</span>
+<button class="tb-btn" onclick="location.href='about:blank'">Exit<svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+</div></header>
+
+<div id="map"></div>
+<button class="fab" id="addFab" aria-label="Add place"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+<button class="fab" id="exploreFab" aria-label="Explore mode"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+
+<div class="view" id="placesView"><div class="plist">
+<h2>My places</h2>
+<div class="lchips" id="lchips"></div>
+<div id="plistBody"></div>
+<h3 style="font-size:17px;font-weight:600;margin:16px 0 8px">Visit history</h3>
+<div id="histBody"></div>
+</div></div>
+
+<div class="view" id="globeView"><div id="globeWrap"><canvas id="globeCanvas"></canvas><div class="ghint">Drag to spin · your saved places glow blue · tap the map tab to return</div></div></div>
+
+<div class="view" id="aboutView"><div class="about">
+<h2>About Waymark</h2>
+<p>Waymark is your own map. Save favourite places into lists, rate them, keep private notes, watch the fog lift where you have been, and see your places on a globe.</p>
+<h3>Private by design</h3>
+<p>No sign-up, no account. Your saved places, ratings, notes and GPS visit history are stored only on this device, in this browser — clearing site data erases them. The map areas you view are requested from OpenStreetMap tile servers, like any map website.</p>
+<h3>Map and data</h3>
+<p>Map and directions: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL). Globe imagery: NASA Blue Marble (public domain). Libraries: Leaflet (MIT), three.js (MIT).</p>
+<h3>Limits</h3>
+<p>Fog-of-war and visit history work while the app is open with Explore on; your GPS position is used on this device only and is not sent anywhere by Waymark (map tiles still load from OpenStreetMap). Maps need an internet connection; there is no offline mode. Friend location sharing needs accounts, so it is not included in this free version.</p>
+<div class="footer"><a href="https://crackexam.co.in" target="_blank" rel="noopener">Prepared and designed by Crackexam.co.in Team</a></div>
+</div></div>
+
+<div class="sheet" id="addSheet">
+<h2 id="addTitle">Add place</h2>
+<div class="field"><label>Name</label><input id="fName" placeholder="e.g. Shree Siddhivinayak Temple"></div>
+<div class="field"><label>List</label><select id="fList"></select></div>
+<div class="field"><label>Your rating</label><div class="stars" id="fStars"></div></div>
+<div class="field"><label>Private note</label><textarea id="fNote" placeholder="Only you can see this"></textarea></div>
+<div class="btnrow"><button class="btn ghost" id="fCancel">Cancel</button><button class="btn primary" id="fSave" style="flex:2">Save place</button></div>
+</div>
+
+<div class="sheet" id="shareSheet">
+<h2>Share this place</h2>
+<p style="font-size:13.5px;color:var(--sub);margin-bottom:10px">The link shares exactly this:</p>
+<div class="hrow"><span id="shName"></span></div>
+<div class="hrow"><small>Exact coordinates</small><span id="shCoords"></span></div>
+<div class="hrow"><small>Rating</small><span id="shRating"></span></div>
+<p style="font-size:13.5px;color:var(--sub);margin:6px 0 14px">Your private note and your lists are NOT included.</p>
+<div class="btnrow"><button class="btn ghost" id="shCancel">Cancel</button><button class="btn primary" id="shCopy" style="flex:2">Copy share link</button></div>
+</div>
+<div class="pill" id="pill"></div>
+
+<nav class="navbar">
+<button class="on" data-v="map"><svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Map</button>
+<button data-v="places"><svg viewBox="0 0 24 24"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Places</button>
+<button data-v="globe"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14 0 18M12 3c-3 3.5-3 14 0 18"/></svg>Globe</button>
+<button data-v="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.1"/></svg>About</button>
+</nav>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
